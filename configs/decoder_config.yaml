@@ -1,0 +1,79 @@
+# NeuroDecode Decoder Configuration
+
+# Preprocessing
+preprocessing:
+  sample_rate: 30000  # Hz
+  spike_band: [300, 6000]  # Hz
+  lfp_band: [0.1, 300]  # Hz
+  apply_notch: true
+  notch_freq: 60  # Hz (50 in Europe)
+  apply_car: true
+
+# Spike detection
+spike_detection:
+  method: "adaptive_threshold"
+  threshold_factor: 4.0
+  dead_time_ms: 1.0
+  pre_samples: 10
+  post_samples: 20
+  align_to_peak: true
+
+# Spike sorting
+spike_sorting:
+  method: "kmeans"
+  n_clusters: null  # Auto-detect
+  feature_type: "pca"
+  n_pca_components: 3
+  quality_metrics: true
+
+# Decoders to train
+decoders:
+  - name: "kalman"
+    state_dim: 5  # [pos_x, pos_y, vel_x, vel_y, offset]
+    params:
+      max_iter: 1000
+  
+  - name: "wiener"
+    state_dim: 4  # [pos_x, pos_y, vel_x, vel_y]
+    params:
+      regularization: 1e-6
+  
+  - name: "gru"
+    state_dim: 4
+    params:
+      hidden_dim: 128
+      n_layers: 2
+      dropout: 0.1
+  
+  - name: "transformer"
+    state_dim: 4
+    params:
+      n_heads: 4
+      n_layers: 2
+      d_model: 64
+      d_ff: 256
+
+# Evaluation
+evaluation:
+  test_fraction: 0.2
+  n_cv_folds: 5
+  metrics:
+    - r2
+    - rmse
+    - correlation
+    - bit_rate
+  latency_ms: 50
+
+# Data
+data:
+  sample_rate: 30000
+  bin_width_ms: 50
+  n_neurons: null  # Auto-detect
+  n_recording_days: null
+
+# Output
+output:
+  results_dir: "./results"
+  save_decoders: true
+  save_metrics: true
+  save_figures: true
